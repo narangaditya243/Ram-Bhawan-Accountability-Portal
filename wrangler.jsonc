@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker that Cloudflare builds from this repo.
+  "name": "ram-bhawan-accountability-portal",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-24",
+  // Lets a bare `wrangler deploy` (what Cloudflare runs on each push) build the page first.
+  "build": { "command": "npx vite build" },
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ram-bhawan-accountability-portal-db",
+      "database_id": "bd067629-f606-48da-95a0-c2b62e819514",
+      "preview_database_id": "3126c286-12ff-45de-a1e6-3e906cfd8794",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Always HReps, so nobody can lock the console out. More reps are added from the console.
+    "HREP_EMAILS": "f20250205@pilani.bits-pilani.ac.in"
+  },
+  // Set with `npx wrangler secret put <NAME>`; locally they come from .dev.vars.
+  "secrets": { "required": ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
+  "ratelimits": [
+    { "name": "AUTH_LIMITER", "namespace_id": "2401", "simple": { "limit": 30, "period": 60 } },
+    { "name": "JOIN_LIMITER", "namespace_id": "2402", "simple": { "limit": 5, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "2403", "simple": { "limit": 30, "period": 60 } }
+  ],
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  // Branch builds run `wrangler preview`, which inherits none of the bindings above.
+  // They use a separate test database and have no Google secrets, so sign-in is off there.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "ram-bhawan-accountability-portal-preview",
+        "database_id": "3126c286-12ff-45de-a1e6-3e906cfd8794"
+      }
+    ],
+    "vars": { "HREP_EMAILS": "f20250205@pilani.bits-pilani.ac.in" },
+    "ratelimits": [
+      { "name": "AUTH_LIMITER", "namespace_id": "2411", "simple": { "limit": 30, "period": 60 } },
+      { "name": "JOIN_LIMITER", "namespace_id": "2412", "simple": { "limit": 5, "period": 60 } },
+      { "name": "WRITE_LIMITER", "namespace_id": "2413", "simple": { "limit": 30, "period": 60 } }
+    ],
+    "observability": { "enabled": true, "traces": { "enabled": true } }
+  }
+}

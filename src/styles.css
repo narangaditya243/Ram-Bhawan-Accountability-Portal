@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-paper: #faf9f6;
+  --color-surface: #ffffff;
+  --color-stoneSoft: #f3f1ec;
+  --color-hairline: #e5e2da;
+  --color-ink: #1a1917;
+  --color-muted: #66625b;
+  --color-terracotta: #a63426;
+  --color-moss: #2c6b4e;
+  --color-ochre: #b47119;
+  --font-editorial: 'Newsreader', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  button:not(:disabled), select, label:has(input[type='file']) { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-terracotta); outline-offset: 2px; }
+}
+
+@layer components {
+  .field { @apply w-full bg-white border border-hairline rounded-lg px-3 py-2 text-ink; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .dial-arc { transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+}
+
+/* Only the poster goes on paper. */
+@media print {
+  body * { visibility: hidden; }
+  #qr-print-area, #qr-print-area * { visibility: visible; }
+  #qr-print-area { position: fixed; inset: 0; margin: auto; width: 440px; height: fit-content; }
+}
